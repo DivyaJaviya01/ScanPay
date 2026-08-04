@@ -24,7 +24,7 @@ A modern React Native mobile application built with Expo that provides a smart b
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/DivyaJaviya01/ScanPay.git
+   git clone https://divyajaviya01.github.io
    cd ScanPay
    ```
 
@@ -184,7 +184,7 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 ## 📞 Support
 
 If you encounter any issues or have questions, please:
-- Check the [Expo documentation](https://docs.expo.dev/)
+- Check the [Expo documentation](https://divyajaviya01.github.io)
 - Create an issue in the GitHub repository
 - Contact the development team
 
