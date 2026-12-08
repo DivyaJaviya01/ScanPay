@@ -1,22 +1,139 @@
-import React, { useState } from 'react';
-import { View, Text, Button, Alert, TextInput, ScrollView, TouchableOpacity, Linking } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { View, Text, Button, Alert, TextInput, ScrollView, TouchableOpacity, Linking, Modal } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useNavigation } from '@react-navigation/native';
 import { generateOTP, addOTPTodatabase, getOrderByOTP, approveOrder } from '../utils/otpDatabase';
+import { confirmAction } from '../utils/confirmAction';
+import { DEFAULT_UPI_ID, isValidUpiId, loadUpiId, saveUpiId } from '../utils/upiSettings';
 import QRCode from 'react-native-qrcode-svg';
 
+function UpiIdEditor({ visible, value, onClose, onSave }) {
+  const [draft, setDraft] = useState(value);
+
+  useEffect(() => {
+    if (visible) {
+      setDraft(value);
+    }
+  }, [visible, value]);
+
+  const handleSave = () => {
+    const next = draft.trim();
+    if (!isValidUpiId(next)) {
+      Alert.alert(
+        "Invalid UPI ID",
+        "Enter a valid UPI ID, for example:\nshop@okhdfcbank\n9876543210@ybl"
+      );
+      return;
+    }
+    onSave(next);
+  };
+
+  return (
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+      <View style={{ flex: 1, backgroundColor: 'rgba(15, 23, 42, 0.5)', justifyContent: 'center', padding: 24 }}>
+        <View style={{ backgroundColor: '#fff', borderRadius: 16, padding: 20 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 6 }}>
+            <Ionicons name="wallet" size={22} color="#6366f1" />
+            <Text style={{ fontSize: 18, fontWeight: '700', marginLeft: 8, color: '#1f2937' }}>
+              Receiving UPI ID
+            </Text>
+          </View>
+          <Text style={{ fontSize: 13, color: '#6b7280', marginBottom: 14 }}>
+            Payments from the QR code and payment apps go to this UPI ID.
+          </Text>
+
+          <TextInput
+            value={draft}
+            onChangeText={setDraft}
+            placeholder="name@bank"
+            placeholderTextColor="#9ca3af"
+            autoCapitalize="none"
+            autoCorrect={false}
+            keyboardType="email-address"
+            style={{
+              borderWidth: 1,
+              borderColor: '#d1d5db',
+              borderRadius: 10,
+              paddingHorizontal: 12,
+              paddingVertical: 10,
+              fontSize: 16,
+              color: '#1f2937',
+              marginBottom: 6,
+            }}
+          />
+          <Text style={{ fontSize: 12, color: '#9ca3af', marginBottom: 16 }}>
+            Saved on this device. Default: {DEFAULT_UPI_ID}
+          </Text>
+
+          <View style={{ flexDirection: 'row' }}>
+            <TouchableOpacity
+              onPress={onClose}
+              style={{
+                flex: 1,
+                backgroundColor: '#f3f4f6',
+                paddingVertical: 12,
+                borderRadius: 10,
+                alignItems: 'center',
+                marginRight: 8,
+              }}
+            >
+              <Text style={{ color: '#4b5563', fontWeight: '600' }}>Cancel</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={handleSave}
+              style={{
+                flex: 1,
+                backgroundColor: '#6366f1',
+                paddingVertical: 12,
+                borderRadius: 10,
+                alignItems: 'center',
+              }}
+            >
+              <Text style={{ color: '#fff', fontWeight: '700' }}>Save</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
 export default function Payment({ cart, setCart, onPaymentComplete, onCancel }) {
+  const navigation = useNavigation();
   const [selectedMethod, setSelectedMethod] = useState('');
   const [generatedOtp, setGeneratedOtp] = useState('');
   const [showOtpDisplay, setShowOtpDisplay] = useState(false);
   const [showPaymentQR, setShowPaymentQR] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [isApproved, setIsApproved] = useState(false);
+  const [upiId, setUpiId] = useState(DEFAULT_UPI_ID);
+  const [showUpiEditor, setShowUpiEditor] = useState(false);
 
   const totalAmount = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
 
+  // Load the UPI ID saved on this device (falls back to the default)
+  useEffect(() => {
+    let active = true;
+    loadUpiId().then((saved) => {
+      if (active) setUpiId(saved);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleSaveUpiId = async (next) => {
+    setUpiId(next);
+    setShowUpiEditor(false);
+    try {
+      await saveUpiId(next);
+    } catch (error) {
+      Alert.alert("Could Not Save", error.message);
+    }
+  };
+
   // Generate UPI QR code data for Google Pay
   const generateUPIQRData = () => {
-    const upiId = 'scanpay@ybl'; // Fake UPI ID for ScanPay
     const merchantName = 'ScanPay';
     const transactionNote = `Payment for order ${generatedOtp}`;
     
@@ -137,8 +254,7 @@ export default function Payment({ cart, setCart, onPaymentComplete, onCancel }) 
 
   const openPaymentApp = () => {
     // Create UPI payment URL for payment apps
-    const upiId = 'yourupi@bank'; // In real app, this would be user's UPI ID
-    const merchantName = 'SimpleCart';
+    const merchantName = 'ScanPay';
     const transactionNote = 'Payment for order';
     const paymentUrl = `upi://pay?pa=${upiId}&pn=${encodeURIComponent(merchantName)}&am=${totalAmount}&tn=${encodeURIComponent(transactionNote)}`;
     
@@ -183,41 +299,31 @@ export default function Payment({ cart, setCart, onPaymentComplete, onCancel }) 
     generateAndSendOTP();
   };
 
+  const goBackToCart = () => {
+    if (onCancel) {
+      onCancel();
+    }
+    navigation.navigate('Bill');
+  };
+
   const handleCancel = () => {
-    Alert.alert(
-      "Cancel Payment",
-      "Are you sure you want to cancel the payment process?",
-      [
-        { text: "No", style: "cancel" },
-        { 
-          text: "Yes, Cancel", 
-          onPress: () => {
-            if (onCancel) {
-              onCancel();
-            }
-          },
-          style: "destructive"
-        }
-      ]
-    );
+    confirmAction({
+      title: 'Cancel Payment',
+      message: 'Are you sure you want to cancel the payment process?',
+      confirmLabel: 'Yes, Cancel',
+      cancelLabel: 'No',
+      onConfirm: goBackToCart,
+    });
   };
 
   const handleBackToCart = () => {
-    Alert.alert(
-      "Back to Cart",
-      "Return to cart to modify items?",
-      [
-        { text: "No", style: "cancel" },
-        { 
-          text: "Yes, Go Back", 
-          onPress: () => {
-            if (onCancel) {
-              onCancel();
-            }
-          }
-        }
-      ]
-    );
+    confirmAction({
+      title: 'Back to Cart',
+      message: 'Return to cart to modify items?',
+      confirmLabel: 'Yes, Go Back',
+      cancelLabel: 'No',
+      onConfirm: goBackToCart,
+    });
   };
 
   if (showPaymentQR) {
@@ -299,9 +405,15 @@ export default function Payment({ cart, setCart, onPaymentComplete, onCancel }) 
               <Text style={{ fontSize: 14, color: '#6b7280', textAlign: 'center' }}>
                 Pay to ScanPay
               </Text>
-              <Text style={{ fontSize: 12, color: '#9ca3af', textAlign: 'center', marginTop: 2 }}>
-                UPI ID: scanpay@ybl
-              </Text>
+              <TouchableOpacity
+                onPress={() => setShowUpiEditor(true)}
+                style={{ flexDirection: 'row', alignItems: 'center', marginTop: 4 }}
+              >
+                <Text style={{ fontSize: 12, color: '#9ca3af', textAlign: 'center' }}>
+                  UPI ID: {upiId}
+                </Text>
+                <Ionicons name="create-outline" size={14} color="#6366f1" style={{ marginLeft: 4 }} />
+              </TouchableOpacity>
             </View>
             
             <View style={{ 
@@ -384,6 +496,13 @@ export default function Payment({ cart, setCart, onPaymentComplete, onCancel }) 
               5. Click "I've Paid" when done
             </Text>
           </View>
+
+          <UpiIdEditor
+            visible={showUpiEditor}
+            value={upiId}
+            onClose={() => setShowUpiEditor(false)}
+            onSave={handleSaveUpiId}
+          />
         </View>
       </ScrollView>
     );
@@ -502,6 +621,35 @@ export default function Payment({ cart, setCart, onPaymentComplete, onCancel }) 
             color="#10b981"
             disabled={selectedMethod !== ''}
           />
+        </View>
+
+        {/* Receiving UPI ID */}
+        <View style={{ backgroundColor: '#fff', padding: 20, borderRadius: 12, marginBottom: 20, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 4, elevation: 3 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', flexShrink: 1 }}>
+              <Ionicons name="wallet" size={20} color="#6366f1" />
+              <View style={{ marginLeft: 8, flexShrink: 1 }}>
+                <Text style={{ fontSize: 14, color: '#6b7280' }}>Receiving UPI ID</Text>
+                <Text style={{ fontSize: 16, fontWeight: '600', color: '#1f2937' }} numberOfLines={1}>
+                  {upiId}
+                </Text>
+              </View>
+            </View>
+            <TouchableOpacity
+              onPress={() => setShowUpiEditor(true)}
+              style={{
+                backgroundColor: '#eef2ff',
+                paddingHorizontal: 12,
+                paddingVertical: 8,
+                borderRadius: 20,
+                flexDirection: 'row',
+                alignItems: 'center'
+              }}
+            >
+              <Ionicons name="create-outline" size={14} color="#6366f1" />
+              <Text style={{ color: '#6366f1', fontWeight: '600', marginLeft: 4, fontSize: 13 }}>Change</Text>
+            </TouchableOpacity>
+          </View>
         </View>
 
         {/* OTP Display */}
@@ -653,6 +801,13 @@ export default function Payment({ cart, setCart, onPaymentComplete, onCancel }) 
             5. Once approved, proceed with payment
           </Text>
         </View>
+
+        <UpiIdEditor
+          visible={showUpiEditor}
+          value={upiId}
+          onClose={() => setShowUpiEditor(false)}
+          onSave={handleSaveUpiId}
+        />
       </View>
     </ScrollView>
   );

@@ -60,7 +60,7 @@ export default function QRCodeGenerator({ product }) {
       <View style={styles.qrContainer}>
         <QRCode
           value={product.id}
-          size={200}
+          size={120}
           color="#000000"
           backgroundColor="#ffffff"
         />
@@ -73,10 +73,10 @@ export default function QRCodeGenerator({ product }) {
 const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
-    padding: 20,
+    padding: 12,
     backgroundColor: '#fff',
     borderRadius: 12,
-    margin: 10,
+    marginBottom: 12,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
@@ -84,16 +84,17 @@ const styles = StyleSheet.create({
     elevation: 3,
   },
   title: {
-    fontSize: 18,
+    fontSize: 15,
     fontWeight: 'bold',
-    marginBottom: 5,
+    marginBottom: 2,
     color: '#1f2937',
+    textAlign: 'center',
   },
   price: {
-    fontSize: 16,
+    fontSize: 14,
     color: '#6366f1',
     fontWeight: '600',
-    marginBottom: 15,
+    marginBottom: 10,
   },
   qrContainer: {
     padding: 10,
@@ -104,12 +105,12 @@ const styles = StyleSheet.create({
   },
   webQrContainer: {
     alignItems: 'center',
-    padding: 20,
+    padding: 10,
     backgroundColor: '#f8f9fa',
     borderRadius: 8,
     borderWidth: 2,
     borderColor: '#e5e7eb',
-    marginBottom: 15,
+    marginBottom: 10,
   },
   qrHeaderText: {
     fontSize: 14,
@@ -128,9 +129,9 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   qrImage: {
-    width: 200,
-    height: 200,
-    marginBottom: 10,
+    width: 120,
+    height: 120,
+    marginBottom: 8,
   },
   qrCodeText: {
     fontSize: 48,

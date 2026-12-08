@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { View, Text, Animated, TouchableOpacity } from 'react-native';
+import { View, Text, Animated, TouchableOpacity, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import SplashScreenComponent from './components/SplashScreen';
 import CustomTabBar from './components/CustomTabBar';
@@ -31,7 +31,7 @@ export default function App() {
 
   const proceedToPayment = () => {
     if (cart.length === 0) {
-      alert("Your cart is empty!");
+      Alert.alert("Cart is empty", "Add some products to get started!");
       return;
     }
     setPaymentData({ cart: [...cart] });

@@ -190,7 +190,7 @@ export default function Scanner({ cart, setCart }) {
               Product Catalog
             </Text>
             
-            {Object.entries(PRODUCTS).map(([id, product]) => (
+            {Object.entries(PRODUCTS).slice(0, 10).map(([id, product]) => (
               <View key={id} style={{ 
                 flexDirection: 'row', 
                 justifyContent: 'space-between', 
@@ -272,7 +272,7 @@ export default function Scanner({ cart, setCart }) {
               }}
               value={barcodeInput}
               onChangeText={setBarcodeInput}
-              placeholder="Enter 1-23"
+              placeholder="Enter 1-10"
               keyboardType="numeric"
               maxLength={2}
             />
@@ -289,7 +289,7 @@ export default function Scanner({ cart, setCart }) {
               Product Catalog
             </Text>
             
-            {Object.entries(PRODUCTS).map(([id, product]) => (
+            {Object.entries(PRODUCTS).slice(0, 10).map(([id, product]) => (
               <View key={id} style={{ 
                 flexDirection: 'row', 
                 justifyContent: 'space-between', 

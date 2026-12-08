@@ -1,7 +1,10 @@
-import { View, Text, Button, ScrollView, Alert } from 'react-native';
+import { View, Text, Button, ScrollView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useNavigation } from '@react-navigation/native';
+import { confirmAction } from '../utils/confirmAction';
 
 export default function Bill({ cart, setCart, onProceedToPayment }) {
+  const navigation = useNavigation();
 
   const updateQty = (id, change) => {
     setCart(prev =>
@@ -14,39 +17,34 @@ export default function Bill({ cart, setCart, onProceedToPayment }) {
   };
 
   const removeItem = (id) => {
-    Alert.alert(
-      "Remove Item",
-      "Are you sure you want to remove this item?",
-      [
-        { text: "Cancel", style: "cancel" },
-        { 
-          text: "Remove", 
-          onPress: () => setCart(prev => prev.filter(item => item.id !== id)),
-          style: "destructive"
-        }
-      ]
-    );
+    confirmAction({
+      title: 'Remove Item',
+      message: 'Are you sure you want to remove this item?',
+      confirmLabel: 'Remove',
+      onConfirm: () => setCart(prev => prev.filter(item => item.id !== id)),
+    });
   };
 
   const clearCart = () => {
-    Alert.alert(
-      "Clear Cart",
-      "Are you sure you want to clear all items?",
-      [
-        { text: "Cancel", style: "cancel" },
-        { 
-          text: "Clear", 
-          onPress: () => setCart([]),
-          style: "destructive"
-        }
-      ]
-    );
+    if (cart.length === 0) {
+      return;
+    }
+    confirmAction({
+      title: 'Clear Cart',
+      message: 'Are you sure you want to clear all items?',
+      confirmLabel: 'Clear',
+      onConfirm: () => setCart([]),
+    });
   };
 
   const proceedToPayment = () => {
+    if (cart.length === 0) {
+      return;
+    }
     if (onProceedToPayment) {
       onProceedToPayment();
     }
+    navigation.navigate('Payment');
   };
 
   const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);

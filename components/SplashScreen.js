@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, Animated, Dimensions } from 'react-native';
+import { View, Text, StyleSheet, Animated, Dimensions, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 const { width, height } = Dimensions.get('window');
@@ -7,6 +7,17 @@ const { width, height } = Dimensions.get('window');
 export default function SplashScreen({ onFinish }) {
   const [fadeAnim] = useState(new Animated.Value(0));
   const [scaleAnim] = useState(new Animated.Value(0.5));
+
+  // Tap anywhere to continue (lets presenter pause on splash during demo/video)
+  const handleTap = () => {
+    Animated.timing(fadeAnim, {
+      toValue: 0,
+      duration: 500,
+      useNativeDriver: true,
+    }).start(() => {
+      onFinish();
+    });
+  };
 
   useEffect(() => {
     // Fade in and scale animation
@@ -23,23 +34,10 @@ export default function SplashScreen({ onFinish }) {
         useNativeDriver: true,
       }),
     ]).start();
-
-    // Auto hide after 3 seconds
-    const timer = setTimeout(() => {
-      Animated.timing(fadeAnim, {
-        toValue: 0,
-        duration: 500,
-        useNativeDriver: true,
-      }).start(() => {
-        onFinish();
-      });
-    }, 3000);
-
-    return () => clearTimeout(timer);
   }, []);
 
   return (
-    <View style={styles.container}>
+    <TouchableOpacity activeOpacity={1} onPress={handleTap} style={styles.container}>
       <Animated.View 
         style={[
           styles.logoContainer,
@@ -57,9 +55,10 @@ export default function SplashScreen({ onFinish }) {
       </Animated.View>
       
       <Animated.View style={[styles.footer, { opacity: fadeAnim }]}>
+        <Text style={styles.tapHint}>Tap anywhere to continue</Text>
         <Text style={styles.footerText}>Powered by Expo</Text>
       </Animated.View>
-    </View>
+    </TouchableOpacity>
   );
 }
 
@@ -111,5 +110,11 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#e0e7ff',
     opacity: 0.8,
+  },
+  tapHint: {
+    fontSize: 14,
+    color: '#fff',
+    opacity: 0.9,
+    marginBottom: 8,
   },
 });

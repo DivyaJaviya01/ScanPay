@@ -22,9 +22,13 @@ export default function QRCodes() {
           </Text>
         </View>
 
-        {Object.entries(PRODUCTS).map(([id, product]) => (
-          <QRCodeGenerator key={id} product={{ id, ...product }} />
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', marginBottom: 20 }}>
+        {Object.entries(PRODUCTS).slice(0, 10).map(([id, product]) => (
+          <View key={id} style={{ width: '48%' }}>
+            <QRCodeGenerator product={{ id, ...product }} />
+          </View>
         ))}
+        </View>
       </View>
     </ScrollView>
   );

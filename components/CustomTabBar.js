@@ -84,6 +84,7 @@ const CustomTabBar = ({ state, descriptors, navigation, cart = [], paymentData =
         return (
           <TouchableOpacity
             key={tab.name}
+            testID={`tab-${tab.name}`}
             onPress={() => handlePress(tab.name, index)}
             style={styles.tabButton}
             activeOpacity={0.7}

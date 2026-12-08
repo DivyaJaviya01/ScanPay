@@ -51,6 +51,7 @@ export default function Home({ cart }) {
               
               <TouchableOpacity 
                 onPress={showTips}
+                testID="tips-button"
                 style={{ 
                   backgroundColor: '#4f46e5', 
                   padding: 10, 
@@ -193,6 +194,7 @@ export default function Home({ cart }) {
             </View>
             <TouchableOpacity 
               onPress={closeTips}
+              testID="tips-close"
               style={{ 
                 backgroundColor: '#f3f4f6', 
                 width: 32, 
@@ -258,6 +260,7 @@ export default function Home({ cart }) {
           
           <TouchableOpacity 
             onPress={closeTips}
+            testID="tips-gotit"
             style={{ 
               backgroundColor: '#6366f1', 
               padding: 15, 

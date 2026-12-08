@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "ScanPay",
-    "slug": "scanpay",
+    "slug": "divyajaviya01",
     "version": "1.0.0",
     "orientation": "portrait",
     "scheme": "scanpay",
@@ -11,6 +11,7 @@
       "supportsTablet": true
     },
     "android": {
+      "package": "com.scanpay.app",
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false
     },
@@ -21,6 +22,7 @@
       [
         "expo-splash-screen",
         {
+          "image": "./assets/splash.png",
           "imageWidth": 200,
           "resizeMode": "contain",
           "backgroundColor": "#6366f1",
@@ -41,6 +43,12 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "ee90f19f-6289-4af1-989d-8ceb7f70cc28"
+      }
+    },
+    "owner": "divyajaviya01s-team"
   }
 }
